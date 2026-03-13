@@ -11,7 +11,14 @@ const app = express();
 
 app.use(
   cors({
-    origin: env.clientUrl === '*' ? true : env.clientUrl,
+    origin(origin, callback) {
+      if (!origin || env.clientUrls.includes('*') || env.clientUrls.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error(`Origen no permitido por CORS: ${origin}`));
+    },
     credentials: false,
   }),
 );
