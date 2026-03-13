@@ -10,6 +10,8 @@ const initialFilters = {
   fechaDesde: '',
   fechaHasta: '',
   estado: '',
+  sortBy: 'fecha',
+  sortDirection: 'desc',
   page: 1,
   pageSize: 8,
 };
@@ -22,17 +24,28 @@ export function ConsignacionesPage() {
   const fechaDesde = filters.fechaDesde;
   const fechaHasta = filters.fechaHasta;
   const estado = filters.estado;
+  const sortBy = filters.sortBy;
+  const sortDirection = filters.sortDirection;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     consignacionesService
-      .list({ page, pageSize, fechaDesde, fechaHasta, estado, banco: deferredBanco })
+      .list({
+        page,
+        pageSize,
+        fechaDesde,
+        fechaHasta,
+        estado,
+        banco: deferredBanco,
+        sortBy,
+        sortDirection,
+      })
       .then(setData)
       .catch((error) => setMessage(error.message))
       .finally(() => setLoading(false));
-  }, [page, pageSize, fechaDesde, fechaHasta, estado, deferredBanco]);
+  }, [page, pageSize, fechaDesde, fechaHasta, estado, deferredBanco, sortBy, sortDirection]);
 
   function updateFilter(name, value) {
     setLoading(true);
@@ -44,12 +57,17 @@ export function ConsignacionesPage() {
     <section className="page-section">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Histórico</p>
+          <p className="eyebrow">Historico</p>
           <h2>Listado de consignaciones</h2>
         </div>
-        <Link className="primary-button" to="/consignaciones/nueva">
-          Registrar nueva
-        </Link>
+        <div className="button-row inline-actions">
+          <Link className="secondary-button" to="/consignaciones/importar">
+            Importar
+          </Link>
+          <Link className="primary-button" to="/consignaciones/nueva">
+            Registrar nueva
+          </Link>
+        </div>
       </div>
 
       <section className="panel filters-panel">
@@ -92,6 +110,30 @@ export function ConsignacionesPage() {
               <option value="incompleta">Incompleta</option>
             </select>
           </label>
+
+          <label className="field">
+            <span>Ordenar por</span>
+            <select
+              value={filters.sortBy}
+              onChange={(event) => updateFilter('sortBy', event.target.value)}
+            >
+              <option value="fecha">Fecha</option>
+              <option value="consecutivo">Consecutivo</option>
+              <option value="valor">Valor</option>
+              <option value="banco">Banco</option>
+            </select>
+          </label>
+
+          <label className="field">
+            <span>Direccion</span>
+            <select
+              value={filters.sortDirection}
+              onChange={(event) => updateFilter('sortDirection', event.target.value)}
+            >
+              <option value="desc">Descendente</option>
+              <option value="asc">Ascendente</option>
+            </select>
+          </label>
         </div>
       </section>
 
@@ -106,7 +148,7 @@ export function ConsignacionesPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Número</th>
+                    <th>Numero</th>
                     <th>Banco</th>
                     <th>Valor</th>
                     <th>Estado</th>
@@ -147,7 +189,7 @@ export function ConsignacionesPage() {
         ) : (
           <EmptyState
             title="Sin resultados"
-            description="Ajusta tus filtros o registra una nueva consignación."
+            description="Ajusta tus filtros, importa consignaciones o registra una nueva."
           />
         )}
       </section>

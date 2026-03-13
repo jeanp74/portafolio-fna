@@ -20,10 +20,22 @@ export const consignacionesService = {
   detail(id) {
     return http(`/api/consignaciones/${id}`);
   },
+  update(id, formData) {
+    return http(`/api/consignaciones/${id}`, {
+      method: 'PATCH',
+      body: formData,
+    });
+  },
   create(formData) {
     return http('/api/consignaciones', {
       method: 'POST',
       body: formData,
+    });
+  },
+  importRows(rows) {
+    return http('/api/consignaciones/import', {
+      method: 'POST',
+      body: JSON.stringify({ rows }),
     });
   },
   async openPdf(id, tipo) {

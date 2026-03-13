@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FieldError } from '../components/FieldError.jsx';
 import { consignacionesService } from '../services/consignacionesService.js';
+import { toDateTimeLocalValue } from '../utils/format.js';
 
 const maxPdfBytes = 5 * 1024 * 1024;
 
@@ -11,12 +12,14 @@ export function NuevaConsignacionPage() {
     valor: '',
     banco: '',
     numeroComprobante: '',
+    createdAt: toDateTimeLocalValue(new Date().toISOString()),
     pdfSaliente: null,
     pdfReceptor: null,
   });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [draggingField, setDraggingField] = useState('');
 
   function validateFile(file) {
     if (!file) {
@@ -43,6 +46,7 @@ export function NuevaConsignacionPage() {
       numeroComprobante: !form.numeroComprobante.trim()
         ? 'Ingresa el número de comprobante.'
         : '',
+      createdAt: !form.createdAt ? 'Selecciona la fecha y hora.' : '',
       pdfSaliente: validateFile(form.pdfSaliente),
       pdfReceptor: validateFile(form.pdfReceptor),
     };
@@ -58,6 +62,7 @@ export function NuevaConsignacionPage() {
     formData.append('valor', form.valor);
     formData.append('banco', form.banco);
     formData.append('numeroComprobante', form.numeroComprobante);
+    formData.append('createdAt', form.createdAt);
     formData.append('pdfSaliente', form.pdfSaliente);
     formData.append('pdfReceptor', form.pdfReceptor);
 
@@ -72,6 +77,28 @@ export function NuevaConsignacionPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function assignFile(fieldName, file) {
+    setForm((prev) => ({ ...prev, [fieldName]: file || null }));
+    setErrors((prev) => ({ ...prev, [fieldName]: file ? '' : prev[fieldName] }));
+  }
+
+  function handleDragOver(event, fieldName) {
+    event.preventDefault();
+    setDraggingField(fieldName);
+  }
+
+  function handleDragLeave(event) {
+    event.preventDefault();
+    setDraggingField('');
+  }
+
+  function handleDrop(event, fieldName) {
+    event.preventDefault();
+    setDraggingField('');
+    const file = event.dataTransfer.files?.[0] || null;
+    assignFile(fieldName, file);
   }
 
   return (
@@ -120,33 +147,61 @@ export function NuevaConsignacionPage() {
           </label>
 
           <label className="field">
-            <span>PDF banco saliente</span>
+            <span>Fecha y hora de consignacion</span>
             <input
-              type="file"
-              accept="application/pdf"
-              onChange={(event) =>
-                setForm((prev) => ({ ...prev, pdfSaliente: event.target.files?.[0] || null }))
-              }
+              type="datetime-local"
+              value={form.createdAt}
+              onChange={(event) => setForm((prev) => ({ ...prev, createdAt: event.target.value }))}
             />
+            <FieldError message={errors.createdAt} />
+          </label>
+
+          <label className="field">
+            <span>PDF banco saliente</span>
+            <div
+              className={`dropzone ${draggingField === 'pdfSaliente' ? 'dropzone-active' : ''}`}
+              onDragOver={(event) => handleDragOver(event, 'pdfSaliente')}
+              onDragLeave={handleDragLeave}
+              onDrop={(event) => handleDrop(event, 'pdfSaliente')}
+            >
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={(event) => assignFile('pdfSaliente', event.target.files?.[0] || null)}
+              />
+              <strong>
+                {form.pdfSaliente ? form.pdfSaliente.name : 'Arrastra o selecciona el PDF'}
+              </strong>
+              <small>Suelta aquí el soporte del banco saliente o haz clic para buscarlo.</small>
+            </div>
             <FieldError message={errors.pdfSaliente} />
           </label>
 
           <label className="field">
             <span>PDF banco receptor</span>
-            <input
-              type="file"
-              accept="application/pdf"
-              onChange={(event) =>
-                setForm((prev) => ({ ...prev, pdfReceptor: event.target.files?.[0] || null }))
-              }
-            />
+            <div
+              className={`dropzone ${draggingField === 'pdfReceptor' ? 'dropzone-active' : ''}`}
+              onDragOver={(event) => handleDragOver(event, 'pdfReceptor')}
+              onDragLeave={handleDragLeave}
+              onDrop={(event) => handleDrop(event, 'pdfReceptor')}
+            >
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={(event) => assignFile('pdfReceptor', event.target.files?.[0] || null)}
+              />
+              <strong>
+                {form.pdfReceptor ? form.pdfReceptor.name : 'Arrastra o selecciona el PDF'}
+              </strong>
+              <small>Suelta aquí el soporte del banco receptor o haz clic para buscarlo.</small>
+            </div>
             <FieldError message={errors.pdfReceptor} />
           </label>
         </div>
 
         <div className="helper-note">
-          El número de consignación y la fecha de creación se generan automáticamente en el
-          backend.
+          El numero de consignacion se genera automaticamente en el backend. La fecha puede ser
+          actual o pasada si necesitas registrar un movimiento historico.
         </div>
 
         {message ? <p className="form-message">{message}</p> : null}

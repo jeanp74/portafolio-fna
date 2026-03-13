@@ -27,11 +27,13 @@ export function mapConsignacionRow(row) {
       saliente: {
         nombre: row.pdf_saliente_nombre,
         mime: row.pdf_saliente_mime,
+        disponible: Boolean(row.pdf_saliente_base64 || row.pdf_saliente_nombre),
         url: `/api/consignaciones/${row.id}/pdf/saliente`,
       },
       receptor: {
         nombre: row.pdf_receptor_nombre,
         mime: row.pdf_receptor_mime,
+        disponible: Boolean(row.pdf_receptor_base64 || row.pdf_receptor_nombre),
         url: `/api/consignaciones/${row.id}/pdf/receptor`,
       },
     },
@@ -43,11 +45,22 @@ export function buildConsignacionFilters(queryParams, userId) {
   const filters = ['usuario_id = $1'];
   const page = Math.max(1, Number(queryParams.page || 1));
   const pageSize = Math.min(20, Math.max(1, Number(queryParams.pageSize || 8)));
+  const sortByMap = {
+    fecha: 'created_at',
+    valor: 'valor',
+    banco: 'banco',
+    consecutivo: 'numero_consignacion',
+  };
+  const sortDirection =
+    String(queryParams.sortDirection || 'desc').toLowerCase() === 'asc' ? 'ASC' : 'DESC';
+  const sortByKey = sortByMap[queryParams.sortBy] ? queryParams.sortBy : 'fecha';
   const filtersApplied = {
     banco: queryParams.banco || '',
     fechaDesde: queryParams.fechaDesde || '',
     fechaHasta: queryParams.fechaHasta || '',
     estado: queryParams.estado || '',
+    sortBy: sortByKey,
+    sortDirection: sortDirection.toLowerCase(),
   };
 
   if (filtersApplied.banco) {
@@ -89,6 +102,7 @@ export function buildConsignacionFilters(queryParams, userId) {
 
   return {
     whereClause: filters.length ? `WHERE ${filters.join(' AND ')}` : '',
+    orderByClause: `ORDER BY ${sortByMap[sortByKey]} ${sortDirection}, created_at DESC`,
     values,
     page,
     pageSize,

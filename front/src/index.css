@@ -205,6 +205,12 @@ select {
   gap: 0.8rem;
 }
 
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .alert-banner {
   padding: 1rem 1.1rem;
   border-radius: 18px;
@@ -281,6 +287,41 @@ select {
   border: 1px solid rgba(80, 62, 37, 0.16);
   background: rgba(255, 251, 246, 0.92);
   outline: none;
+}
+
+.dropzone {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  min-height: 132px;
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px dashed rgba(155, 93, 47, 0.35);
+  background: rgba(255, 251, 246, 0.92);
+  align-content: center;
+  justify-items: start;
+  transition: 160ms ease;
+}
+
+.dropzone input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropzone strong {
+  font-size: 0.98rem;
+}
+
+.dropzone small {
+  color: var(--muted);
+}
+
+.dropzone-active {
+  border-color: rgba(155, 93, 47, 0.8);
+  background: rgba(155, 93, 47, 0.08);
+  transform: translateY(-1px);
 }
 
 .field input:focus,
@@ -412,7 +453,14 @@ select {
 }
 
 .helper-note {
+  margin-top: 0.9rem;
   background: rgba(155, 93, 47, 0.07);
+}
+
+.helper-copy {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: var(--muted);
 }
 
 .form-message {
@@ -450,7 +498,24 @@ select {
   border: 1px solid var(--line);
 }
 
+.import-textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(80, 62, 37, 0.16);
+  background: rgba(255, 251, 246, 0.92);
+  resize: vertical;
+  outline: none;
+}
+
+.import-textarea:focus {
+  border-color: rgba(155, 93, 47, 0.5);
+  box-shadow: 0 0 0 4px rgba(155, 93, 47, 0.09);
+}
+
 @media (max-width: 1100px) {
+
   .app-shell,
   .auth-layout,
   .detail-grid {
@@ -464,6 +529,7 @@ select {
 }
 
 @media (max-width: 760px) {
+
   .content-panel,
   .sidebar,
   .auth-layout {

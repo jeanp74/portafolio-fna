@@ -4,7 +4,8 @@ import { useAuth } from '../hooks/useAuth.js';
 const navItems = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/consignaciones', label: 'Consignaciones' },
-  { to: '/consignaciones/nueva', label: 'Nueva consignación' },
+  { to: '/consignaciones/nueva', label: 'Nueva consignacion' },
+  { to: '/consignaciones/importar', label: 'Importar' },
   { to: '/perfil', label: 'Perfil' },
 ];
 
@@ -24,7 +25,7 @@ export function AppShell() {
           <p className="eyebrow">FNA Banking Flow</p>
           <h1>Consignaciones</h1>
           <p className="brand-copy">
-            Controla depósitos, evidencia PDF y alertas operativas desde un solo panel.
+            Controla depositos, evidencia PDF y alertas operativas desde un solo panel.
           </p>
         </div>
 
@@ -32,9 +33,7 @@ export function AppShell() {
           {navItems.map((item) => (
             <NavLink
               key={item.to}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'nav-link-active' : ''}`
-              }
+              className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`}
               to={item.to}
             >
               {item.label}
@@ -43,11 +42,11 @@ export function AppShell() {
         </nav>
 
         <div className="profile-card">
-          <span className="profile-label">Sesión activa</span>
+          <span className="profile-label">Sesion activa</span>
           <strong>{user?.nombre}</strong>
           <small>{user?.email}</small>
           <button className="ghost-button" onClick={handleLogout} type="button">
-            Cerrar sesión
+            Cerrar sesion
           </button>
         </div>
       </aside>
